@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>THE PERFECT DAY THAT NEVER HAPPENED — Case File #071</title>
+<style>
+:root{
+  --near-black:#08090a;
+  --charcoal:#151619;
+  --panel:#1c1e22;
+  --steel-blue:#161c24;
+  --gray:#8b8d92;
+  --gray-dim:#5c5e63;
+  --off-white:#e8e6e0;
+  --red:#6e2229;
+  --red-bright:#9c3038;
+  --line:#2a2c30;
+  --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  --mono: 'Courier New', 'SF Mono', Consolas, monospace;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0; height:100%; background:var(--near-black); color:var(--off-white); font-family:var(--serif); overflow:hidden;}
+body{position:relative;}
+button{font-family:var(--mono); cursor:pointer;}
+::selection{background:var(--red); color:var(--off-white);}
+
+/* ---------- grain / scanline overlay ---------- */
+#grain{
+  position:fixed; inset:0; pointer-events:none; z-index:9999; opacity:0.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grainShift 0.6s steps(2) infinite;
+}
+@keyframes grainShift{0%{transform:translate(0,0)}50%{transform:translate(-2%,1%)}100%{transform:translate(1%,-1%)}}
+#scan{position:fixed; inset:0; pointer-events:none; z-index:9998; opacity:0.035;
+  background:repeating-linear-gradient(to bottom, rgba(255,255,255,0.6) 0px, rgba(255,255,255,0.6) 1px, transparent 1px, transparent 3px);}
+#vignette{position:fixed; inset:0; pointer-events:none; z-index:9997; box-shadow: inset 0 0 220px rgba(0,0,0,0.85);}
+
+#app{position:relative; width:100vw; height:100vh; overflow-y:auto; overflow-x:hidden;}
+
+/* flicker for light-source elements */
+@keyframes flicker{
+  0%,100%{opacity:1} 42%{opacity:1} 43%{opacity:0.4} 44%{opacity:1} 71%{opacity:1} 72%{opacity:0.55} 73%{opacity:1}
+}
+.flicker{animation:flicker 6s infinite;}
+
+/* ---------- generic screen ---------- */
+.screen{min-height:100vh; width:100%; display:none; flex-direction:column;}
+.screen.active{display:flex;}
+.fadein{animation:fadeIn 1.1s ease both;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)}}
+
+/* ---------- SPLASH ---------- */
+#splash{align-items:center; justify-content:center; text-align:center; background:var(--near-black);}
+#splash-text{max-width:720px; padding:0 24px; min-height:260px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;}
+.splash-line{opacity:0; font-family:var(--mono); letter-spacing:0.12em; color:var(--gray); font-size:14px;}
+.splash-line.big{font-family:var(--serif); font-size:clamp(28px,6vw,54px); letter-spacing:0.04em; color:var(--off-white);}
+.splash-line.show{animation:splashIn 1.6s ease forwards;}
+@keyframes splashIn{0%{opacity:0} 15%{opacity:1} 85%{opacity:1} 100%{opacity:0}}
+.splash-line.stay.show{animation:splashInStay 1.6s ease forwards;}
+@keyframes splashInStay{0%{opacity:0} 100%{opacity:1}}
+#beginBtn{margin-top:36px; opacity:0; pointer-events:none;}
+#beginBtn.show{opacity:1; pointer-events:auto; animation:fadeIn 1.4s ease forwards;}
+.forensic-btn{
+  background:transparent; border:1px solid var(--gray-dim); color:var(--off-white);
+  padding:14px 30px; font-size:13px; letter-spacing:0.18em; text-transform:uppercase;
+  position:relative; transition:all .25s ease;
+}
+.forensic-btn:hover{border-color:var(--red-bright); color:var(--red-bright); box-shadow:0 0 18px rgba(110,34,41,0.25);}
+.forensic-btn:before{content:'['; margin-right:8px; color:var(--gray-dim);}
+.forensic-btn:after{content:']'; margin-left:8px; color:var(--gray-dim);}
+.glitch-hit{animation:glitchHit .28s steps(2) 1;}
+@keyframes glitchHit{0%{transform:translate(0)} 25%{transform:translate(-3px,1px)} 50%{transform:translate(3px,-1px)} 75%{transform:translate(-2px,0)} 100%{transform:translate(0)}}
+
+/* ---------- TOP BAR / HUB ---------- */
+.topbar{
+  position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between;
+  padding:14px 22px; background:linear-gradient(to bottom, rgba(8,9,10,0.97), rgba(8,9,10,0.85));
+  border-bottom:1px solid var(--line);
+}
+.case-id{font-family:var(--mono); font-size:11px; color:var(--gray-dim); letter-spacing:0.14em;}
+.nav-tabs{display:flex; gap:6px; flex-wrap:wrap;}
+.nav-tab{background:transparent; border:1px solid transparent; color:var(--gray); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; padding:8px 12px;}
+.nav-tab:hover{color:var(--off-white);}
+.nav-tab.active{color:var(--off-white); border-color:var(--line); background:var(--panel);}
+.sound-toggle{border:1px solid var(--gray-dim); background:transparent; color:var(--gray); font-size:10px; padding:6px 10px; letter-spacing:0.1em;}
+
+.content{flex:1; padding:28px 26px 80px; max-width:1180px; margin:0 auto; width:100%;}
+h1.title,h2.title{font-family:var(--serif); font-weight:400; letter-spacing:0.02em; color:var(--off-white);}
+.eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:0.2em; color:var(--red-bright); text-transform:uppercase; margin-bottom:8px;}
+.meta{font-family:var(--mono); font-size:12px; color:var(--gray);}
+
+/* ---------- CASE BRIEFING ---------- */
+.brief-grid{display:grid; grid-template-columns:220px 1fr; gap:32px; margin-top:24px; align-items:start;}
+@media(max-width:700px){.brief-grid{grid-template-columns:1fr;}}
+.portrait{
+  width:100%; aspect-ratio:3/4; border:1px solid var(--line); position:relative; overflow:hidden;
+  background:radial-gradient(ellipse at 40% 30%, #2b2f36, #0d0e10 75%);
+}
+.portrait .grain-face{position:absolute; inset:0; background:repeating-linear-gradient(115deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 5px);}
+.portrait .jaw{position:absolute; left:50%; top:38%; width:46%; height:52%; transform:translateX(-50%); border-radius:46% 46% 40% 40%/55% 55% 45% 45%; background:linear-gradient(160deg,#3d3630,#241f1c); filter:blur(0.3px);}
+.data-line{display:flex; justify-content:space-between; border-bottom:1px dashed var(--line); padding:8px 0; font-family:var(--mono); font-size:12.5px; color:var(--gray);}
+.data-line span:last-child{color:var(--off-white);}
+
+/* ---------- PHOTO GRID ---------- */
+.photo-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; margin-top:18px;}
+.photo-thumb{
+  position:relative; aspect-ratio:4/3; border:1px solid var(--line); overflow:hidden; cursor:pointer;
+  background:#0e0f11; transition:transform .2s ease, border-color .2s ease;
+}
+.photo-thumb:hover{transform:translateY(-2px); border-color:var(--gray-dim);}
+.photo-thumb .scene{position:absolute; inset:0;}
+.photo-thumb .tag{position:absolute; bottom:0; left:0; right:0; padding:4px 6px; font-family:var(--mono); font-size:9.5px; background:linear-gradient(to top, rgba(0,0,0,0.85), transparent); color:var(--gray);}
+.photo-thumb .num{position:absolute; top:4px; left:5px; font-family:var(--mono); font-size:9px; color:rgba(255,255,255,0.55);}
+.photo-thumb.clued:after{content:'●'; position:absolute; top:4px; right:6px; color:var(--red-bright); font-size:10px;}
+.photo-thumb.viewed{opacity:0.72;}
+.photo-thumb.unseen .scene{filter:brightness(0.55) saturate(0.7);}
+
+/* scene gradients (procedural "photographic" placeholders) */
+.sc-1{background:linear-gradient(160deg,#3a3226,#131210);} 
+.sc-2{background:linear-gradient(160deg,#4a3a2c,#181410);} 
+.sc-3{background:linear-gradient(160deg,#7a5a3a,#231a12);} 
+.sc-4{background:linear-gradient(160deg,#3f4650,#111317);} 
+.sc-5{background:linear-gradient(160deg,#2e3742,#0d0f12);} 
+.sc-6{background:linear-gradient(160deg,#5a4632,#191410);} 
+.sc-7{background:linear-gradient(160deg,#4b4038,#151210);} 
+.sc-8{background:linear-gradient(160deg,#463c30,#141210);} 
+.sc-9{background:linear-gradient(160deg,#5c4a2e,#191410);} 
+.sc-10{background:linear-gradient(160deg,#2c5060,#0c1518);} 
+.sc-11{background:linear-gradient(160deg,#443f38,#131210);} 
+.sc-12{background:linear-gradient(160deg,#1f4a55,#0a1416);} 
+.sc-13{background:linear-gradient(160deg,#7a4a30,#241610);} 
+.sc-14{background:linear-gradient(160deg,#463228,#161010);} 
+.sc-15{background:linear-gradient(160deg,#4a2f38,#160f13);} 
+.sc-16{background:linear-gradient(160deg,#312a3a,#0e0c12);} 
+.sc-17{background:linear-gradient(160deg,#26262c,#0a0a0c);} 
+.sc-18{background:linear-gradient(160deg,#3a3630,#111010);} 
+
+/* full-screen photo viewer */
+#photoViewer{position:fixed; inset:0; background:rgba(4,4,5,0.97); z-index:400; display:none; align-items:center; justify-content:center; flex-direction:column; padding:20px;}
+#photoViewer.open{display:flex;}
+.viewer-frame{width:min(92vw,720px); max-height:80vh; display:flex; flex-direction:column; border:1px solid var(--line); background:var(--charcoal);}
+.viewer-img{width:100%; aspect-ratio:4/3; position:relative; overflow:hidden; cursor:zoom-in;}
+.viewer-img.zoomed{cursor:zoom-out;}
+.viewer-img .scene{position:absolute; inset:0; transition:transform .4s ease;}
+.viewer-img.zoomed .scene{transform:scale(1.7);}
+.viewer-meta{padding:14px 18px; font-family:var(--mono); font-size:11.5px; color:var(--gray); display:flex; flex-wrap:wrap; gap:14px; border-top:1px solid var(--line);}
+.viewer-meta b{color:var(--off-white); font-weight:400;}
+.viewer-actions{display:flex; justify-content:space-between; padding:12px 18px; border-top:1px solid var(--line); gap:10px; flex-wrap:wrap;}
+.small-btn{background:transparent; border:1px solid var(--gray-dim); color:var(--off-white); padding:8px 14px; font-size:11px; letter-spacing:0.08em;}
+.small-btn:hover{border-color:var(--red-bright); color:var(--red-bright);}
+.small-btn.on{border-color:var(--red-bright); color:var(--red-bright); background:rgba(110,34,41,0.12);}
+.clue-note{padding:0 18px 14px; font-family:var(--serif); font-size:13.5px; color:var(--off-white); font-style:italic; display:none;}
+.clue-note.show{display:block;}
+
+/* ---------- SUSPECTS ---------- */
+.suspect-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-top:18px;}
+.suspect-card{border:1px solid var(--line); background:var(--panel); padding:16px; cursor:pointer; transition:border-color .2s;}
+.suspect-card:hover{border-color:var(--gray-dim);}
+.suspect-card .mini-portrait{width:100%; aspect-ratio:1; margin-bottom:10px; background:radial-gradient(ellipse at 40% 30%, #2b2f36, #0d0e10 75%); border:1px solid var(--line); position:relative; overflow:hidden;}
+.suspect-name{font-size:17px; color:var(--off-white);}
+.suspect-rel{font-family:var(--mono); font-size:10.5px; color:var(--gray); text-transform:uppercase; letter-spacing:0.08em;}
+
+.suspect-detail{margin-top:18px;}
+.stmt-box{border-left:2px solid var(--red-bright); padding:12px 16px; margin:14px 0; background:var(--panel); font-style:italic; font-size:14.5px;}
+.qa-list{display:flex; flex-direction:column; gap:8px; margin-top:16px;}
+.qa-btn{text-align:left; background:var(--panel); border:1px solid var(--line); color:var(--off-white); padding:10px 14px; font-family:var(--serif); font-size:14px;}
+.qa-btn:hover{border-color:var(--gray-dim);}
+.qa-btn[disabled]{opacity:0.35; cursor:not-allowed;}
+.qa-answer{border-left:2px solid var(--gray-dim); padding:10px 14px; margin:6px 0 6px 10px; font-size:13.5px; color:var(--gray); display:none;}
+.qa-answer.show{display:block; animation:fadeIn .5s ease;}
+
+/* ---------- TIMELINE ---------- */
+.timeline-wrap{margin-top:20px;}
+.tl-pool{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; padding:12px; border:1px dashed var(--line); min-height:60px;}
+.tl-event{border:1px solid var(--line); background:var(--panel); padding:8px 10px; font-family:var(--mono); font-size:11.5px; cursor:grab; user-select:none;}
+.tl-event.placed{opacity:0.4; cursor:default;}
+.tl-track{display:flex; flex-direction:column; gap:2px;}
+.tl-slot{min-height:46px; border:1px dashed var(--line); display:flex; align-items:center; gap:10px; padding:6px 10px; position:relative;}
+.tl-slot .tl-time{font-family:var(--mono); font-size:10.5px; color:var(--gray-dim); width:64px; flex-shrink:0;}
+.tl-slot.filled{border-style:solid; background:rgba(255,255,255,0.02);}
+.tl-slot.bad{border-color:var(--red-bright); background:rgba(110,34,41,0.08);}
+.tl-slot.dragover{border-color:var(--off-white);}
+#tlResult{margin-top:20px; padding:16px; border:1px solid var(--line); display:none; font-family:var(--mono); font-size:13px; line-height:1.7;}
+#tlResult.show{display:block;}
+
+/* ---------- PHONE ---------- */
+.phone-shell{max-width:380px; margin:20px auto 0; border:1px solid var(--line); background:#0c0d0f; border-radius:14px; overflow:hidden;}
+.phone-tabs{display:flex; border-bottom:1px solid var(--line);}
+.phone-tab{flex:1; padding:10px 4px; font-size:10px; letter-spacing:0.05em; background:transparent; border:none; color:var(--gray); text-transform:uppercase;}
+.phone-tab.active{color:var(--off-white); background:var(--panel);}
+.phone-body{padding:14px; min-height:260px; max-height:420px; overflow-y:auto;}
+.msg{max-width:78%; padding:8px 12px; border-radius:10px; margin-bottom:8px; font-size:13px; background:var(--panel); color:var(--off-white);}
+.msg.out{margin-left:auto; background:#25313c;}
+.msg .ts{display:block; font-family:var(--mono); font-size:9px; color:var(--gray-dim); margin-top:4px;}
+.msg.flag{border:1px solid var(--red-bright);}
+.call-row,.note-row{display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding:9px 2px; font-size:12.5px; color:var(--gray);}
+.call-row b, .note-row b{color:var(--off-white); font-weight:400;}
+.voice-item{border:1px solid var(--line); padding:10px; margin-bottom:10px;}
+.voice-controls{display:flex; align-items:center; gap:10px;}
+.playbtn{width:30px; height:30px; border-radius:50%; border:1px solid var(--gray-dim); background:transparent; color:var(--off-white); flex-shrink:0;}
+.wave{flex:1; height:22px; display:flex; align-items:center; gap:1.5px; overflow:hidden;}
+.wave span{width:2px; background:var(--gray-dim); flex-shrink:0;}
+.wave.playing span{background:var(--red-bright); animation:waveMove 1s linear infinite;}
+@keyframes waveMove{0%{opacity:0.4}50%{opacity:1}100%{opacity:0.4}}
+.voice-transcript{margin-top:8px; font-style:italic; font-size:12.5px; color:var(--gray); display:none;}
+.voice-transcript.show{display:block;}
+
+/* ---------- EVIDENCE BOARD ---------- */
+#board-wrap{position:relative; margin-top:18px; border:1px solid var(--line); min-height:520px; overflow:auto; background:
+  repeating-linear-gradient(0deg, transparent 0 39px, rgba(255,255,255,0.02) 39px 40px),
+  repeating-linear-gradient(90deg, transparent 0 39px, rgba(255,255,255,0.02) 39px 40px), var(--charcoal);}
+#board-canvas{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+.card{
+  position:absolute; width:150px; background:var(--panel); border:1px solid var(--line); padding:8px;
+  font-family:var(--mono); font-size:10.5px; cursor:grab; box-shadow:0 4px 14px rgba(0,0,0,0.5);
+}
+.card.selected{border-color:var(--red-bright);}
+.card .ctype{color:var(--red-bright); font-size:8.5px; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:4px;}
+.card .ctitle{color:var(--off-white); font-size:11.5px; margin-bottom:3px;}
+.board-hint{font-family:var(--mono); font-size:11px; color:var(--gray-dim); margin-top:10px;}
+
+/* ---------- ACCUSATION ---------- */
+.accuse-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-top:18px;}
+.accuse-card{border:1px solid var(--line); background:var(--panel); padding:16px; text-align:center; cursor:pointer;}
+.accuse-card.picked{border-color:var(--red-bright);}
+.motive-list, .final-list{display:flex; flex-direction:column; gap:8px; margin-top:14px;}
+textarea#theoryInput{width:100%; min-height:110px; background:var(--panel); border:1px solid var(--line); color:var(--off-white); font-family:var(--serif); font-size:14px; padding:12px; margin-top:10px;}
+
+.ending-screen{text-align:center; max-width:640px; margin:60px auto; padding:0 20px;}
+.ending-title{font-size:clamp(24px,5vw,38px); letter-spacing:0.03em;}
+.ending-title.true{color:var(--off-white);}
+.ending-title.partial{color:#c9a875;}
+.ending-title.wrong{color:var(--red-bright);}
+.twist-photo{width:100%; max-width:480px; margin:26px auto; aspect-ratio:4/3; border:1px solid var(--red-bright); position:relative; overflow:hidden;}
+.progress-note{font-family:var(--mono); font-size:11px; color:var(--gray-dim); margin-top:6px;}
+</style>
+</head>
+<body>
+
+<div id="grain"></div>
+<div id="scan"></div>
+<div id="vignette"></div>
+
+<div id="app">
+
+  <!-- ============ SPLASH ============ -->
+  <section class="screen active" id="splash">
+    <div id="splash-text"></div>
+    <button class="forensic-btn" id="beginBtn">BEGIN INVESTIGATION</button>
+  </section>
+
+  <!-- ============ MAIN APP (hub + all sections) ============ -->
+  <section class="screen" id="main">
+    <div class="topbar">
+      <div class="case-id">CASE FILE #071 — THE PERFECT DAY</div>
+      <div class="nav-tabs" id="navTabs">
+        <button class="nav-tab" data-view="briefing">Case</button>
+        <button class="nav-tab" data-view="photos">Photographs</button>
+        <button class="nav-tab" data-view="suspects">Suspects</button>
+        <button class="nav-tab" data-view="timeline">Timeline</button>
+        <button class="nav-tab" data-view="phone">Phone</button>
+        <button class="nav-tab" data-view="board">Evidence Board</button>
+        <button class="nav-tab" data-view="accuse">Accuse</button>
+      </div>
+      <button class="sound-toggle" id="soundToggle">SOUND: OFF</button>
+    </div>
+    <div class="content" id="content"></div>
+  </section>
+
+  <!-- ============ ENDING ============ -->
+  <section class="screen" id="endingScreen">
+    <div class="content"><div class="ending-screen" id="endingContent"></div></div>
+  </section>
+
+</div>
+
+<!-- photo viewer overlay -->
+<div id="photoViewer">
+  <div class="viewer-frame">
+    <div class="viewer-img" id="viewerImg"><div class="scene" id="viewerScene"></div></div>
+    <div class="viewer-meta" id="viewerMeta"></div>
+    <div class="clue-note" id="viewerClueNote"></div>
+    <div class="viewer-actions">
+      <button class="small-btn" id="markClueBtn">Mark as Clue</button>
+      <button class="small-btn" id="closeViewerBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+/* =========================================================
+   GAME STATE
+   ========================================================= */
+const state = {
+  view:'briefing',
+  cluesFound:new Set(),
+  photosViewed:new Set(),
+  suspectAsked:{}, // suspectId -> Set of question ids answered
+  timelinePlaced:{}, // slotTime -> eventId
+  timelineSolved:false,
+  boardConnections:[], // [cardIdA, cardIdB]
+  boardPositions:{},
+  accusation:{suspect:null, motive:null, theory:false},
+  soundOn:false,
+  audioCtx:null, osc:null, gain:null
+};
+
+/* =========================================================
+   DATA: PHOTOGRAPHS (37 total)
+   ========================================================= */
+const PHOTOS = [
+ {id:1, time:"06:58", loc:"Elias's Apartment — Bedroom", cap:"Morning light through the blinds.", scene:"sc-1", cam:"iPhone · f/1.8", clue:null},
+ {id:2, time:"07:04", loc:"Kitchen", cap:"Coffee, half poured.", scene:"sc-2", cam:"iPhone · f/1.8", clue:null},
+ {id:3, time:"07:12", loc:"Balcony", cap:"Sunrise over the rooftops.", scene:"sc-3", cam:"iPhone · f/1.8", clue:null},
+ {id:4, time:"08:10", loc:"Elm Street", cap:"Leaving for the day.", scene:"sc-4", cam:"iPhone · f/1.8", clue:{
+   title:"Matches Clara's account.",
+   text:"Timestamp and location line up exactly with the neighbor's statement — 8:10 AM, Elm Street. This one, at least, seems real."
+ }},
+ {id:5, time:"08:35", loc:"Transit — Platform 3", cap:"Waiting for the train.", scene:"sc-5", cam:"iPhone · f/1.8", clue:null},
+ {id:6, time:"09:40", loc:"Ferro's Café", cap:"Coffee with Nina.", scene:"sc-6", cam:"iPhone · f/1.8", clue:{
+   title:"Ferro's was closed that day.",
+   text:"A sign in the background reads 'CLOSED FOR RENOVATION — REOPENING NOV 2.' Ferro's had been shut for three weeks. This photograph could not have been taken that morning."
+ }},
+ {id:7, time:"09:52", loc:"Ferro's Café", cap:"Nina, laughing.", scene:"sc-7", cam:"iPhone · f/1.8", clue:null},
+ {id:8, time:"10:05", loc:"Bellhaven Books", cap:"Browsing the shelves.", scene:"sc-8", cam:"iPhone · f/1.8", clue:null},
+ {id:9, time:"10:15", loc:"Ferro's Café", cap:"Second coffee, alone.", scene:"sc-6", cam:"iPhone · f/1.8", clue:null},
+ {id:10, time:"10:30", loc:"Union Station — across town", cap:"Boarding the outbound train.", scene:"sc-5", cam:"iPhone · f/1.8", clue:null},
+ {id:11, time:"10:45", loc:"Marrow Beach", cap:"Bare feet in the sand.", scene:"sc-10", cam:"iPhone · f/1.8", clue:{
+   title:"Impossible travel time.",
+   text:"Ferro's Café to Union Station is 40 minutes by car. Union Station to Marrow Beach is another 50 minutes by train. Between 10:15 and 10:45, Elias would have needed to cover both — in fifteen minutes."
+ }},
+ {id:12, time:"11:20", loc:"Marrow Beach", cap:"Walking the shoreline.", scene:"sc-10", cam:"iPhone · f/1.8", clue:null},
+ {id:13, time:"11:40", loc:"Marrow Beach", cap:"Long shadows on the sand.", scene:"sc-13", cam:"iPhone · f/1.8", clue:{
+   title:"The shadows are wrong.",
+   text:"At 11:40 in the morning the sun sits high and shadows fall short. These shadows stretch long and low, the kind you only get near sunset. This was not taken at midday."
+ }},
+ {id:14, time:"12:30", loc:"The Wharf Grill", cap:"Lunch, seafood.", scene:"sc-14", cam:"iPhone · f/1.8", clue:null},
+ {id:15, time:"13:00", loc:"The Wharf Grill", cap:"Lunch with Nina.", scene:"sc-14", cam:"iPhone · f/1.8", clue:null},
+ {id:16, time:"13:30", loc:"Harrow Park", cap:"Reading on a bench.", scene:"sc-11", cam:"iPhone · f/1.8", clue:null},
+ {id:17, time:"14:10", loc:"Harrow Park — Pond", cap:"Feeding the ducks.", scene:"sc-11", cam:"iPhone · f/1.8", clue:null},
+ {id:18, time:"14:45", loc:"City Museum of Art", cap:"Standing before a painting.", scene:"sc-17", cam:"iPhone · f/1.8", clue:{
+   title:"The museum was closed.",
+   text:"City records show the museum closed for gallery renovation the entire month of October. There should have been no one inside, let alone a visitor taking photographs."
+ }},
+ {id:19, time:"15:20", loc:"City Museum of Art", cap:"The sculpture hall.", scene:"sc-17", cam:"iPhone · f/1.8", clue:null},
+ {id:20, time:"16:00", loc:"Elm Street", cap:"Walking home.", scene:"sc-4", cam:"iPhone · f/1.8", clue:null},
+ {id:21, time:"16:40", loc:"Apartment — Balcony", cap:"Watching the street below.", scene:"sc-3", cam:"iPhone · f/1.8", clue:null},
+ {id:22, time:"17:15", loc:"Apartment — Bedroom", cap:"Changing for the evening.", scene:"sc-1", cam:"iPhone · f/1.8", clue:{
+   title:"The shirt doesn't match.",
+   text:"Elias is shown in the same pale blue shirt from photo #1, this morning — but he's already been photographed in a grey jacket for most of the afternoon. Clothing does not reverse itself."
+ }},
+ {id:23, time:"18:05", loc:"Rosalind's Restaurant", cap:"A table for two.", scene:"sc-14", cam:"iPhone · f/1.8", clue:null},
+ {id:24, time:"18:20", loc:"Rosalind's Restaurant", cap:"Wine poured.", scene:"sc-14", cam:"iPhone · f/1.8", clue:null},
+ {id:25, time:"18:35", loc:"Rosalind's Restaurant — window reflection", cap:"Candlelight.", scene:"sc-15", cam:"iPhone · f/1.8", clue:{
+   title:"Someone else is in the reflection.",
+   text:"In the restaurant window behind Elias, a reflection shows a woman standing on the sidewalk outside — watching. She was never mentioned in any account of the evening."
+ }},
+ {id:26, time:"19:10", loc:"Rosalind's Restaurant", cap:"Dessert.", scene:"sc-14", cam:"iPhone · f/1.8", clue:null},
+ {id:27, time:"19:45", loc:"Marlowe Street", cap:"Walking under streetlights.", scene:"sc-4", cam:"iPhone · f/1.8", clue:null},
+ {id:28, time:"20:00", loc:"Daniel's House — Backyard Party", cap:"String lights, a crowd.", scene:"sc-16", cam:"iPhone · f/1.8", clue:{
+   title:"Daniel is in the crowd.",
+   text:"Daniel Hart is visible in the background, mid-laugh, drink in hand. He told investigators he hadn't spoken to Elias — or seen him — in over four months."
+ }},
+ {id:29, time:"20:20", loc:"Daniel's House — Backyard Party", cap:"A toast.", scene:"sc-16", cam:"iPhone · f/1.8", clue:null},
+ {id:30, time:"20:50", loc:"Daniel's House — Kitchen", cap:"Quiet moment indoors.", scene:"sc-16", cam:"iPhone · f/1.8", clue:null},
+ {id:31, time:"21:30", loc:"Marlowe Street", cap:"Walking home, alone.", scene:"sc-4", cam:"iPhone · f/1.8", clue:null},
+ {id:32, time:"22:00", loc:"Apartment — Hallway", cap:"An empty hallway.", scene:"sc-17", cam:"iPhone · f/1.8", clue:null},
+ {id:33, time:"22:05", loc:"Apartment — Hallway", cap:"The hallway again, from a different angle.", scene:"sc-17", cam:"iPhone · f/1.8", clue:{
+   title:"Created two days later.",
+   text:"File metadata lists a creation date two days after Elias's death. Whoever composed this 'day' was still assembling it after he was already gone."
+ }},
+ {id:34, time:"22:30", loc:"Apartment — Bedroom", cap:"Getting ready for bed.", scene:"sc-1", cam:"iPhone · f/1.8", clue:null},
+ {id:35, time:"23:00", loc:"Apartment — Bedroom", cap:"Lights off, phone glow.", scene:"sc-1", cam:"iPhone · f/1.8", clue:{
+   title:"He'd already changed once.",
+   text:"He's back in the pale blue shirt from the morning, undoing the same clothing swap seen in photo #22. Two different days, two different mornings, spliced into one."
+ }},
+ {id:36, time:"23:31", loc:"Apartment — Stairwell landing", cap:"Motion-blurred, dark.", scene:"sc-17", cam:"iPhone · low light", clue:null},
+ {id:37, time:"23:44", loc:"Apartment — Stairwell", cap:"A blurred figure, descending.", scene:"sc-17", cam:"iPhone · low light", clue:{
+   title:"The final photograph.",
+   text:"Grainy, dark, barely readable. Two shapes on the stairwell landing — one taller, one smaller — locked in what could be an argument, or an embrace. Timestamp: 23:44. Three minutes before Elias died."
+ }}
+];
+
+/* =========================================================
+   DATA: SUSPECTS
+   ========================================================= */
+const SUSPECTS = {
+ mara:{
+   name:"Mara Vale", age:34, rel:"Former Partner", occ:"Gallery Curator",
+   whereabouts:"Claims she was home alone all evening.",
+   motive:"Bitter breakup eight months ago; inherits nothing, but resented how publicly he'd moved on.",
+   statement:"\u201cI was home. Alone. I hadn't spoken to him in weeks. Whatever he did that night, it had nothing to do with me.\u201d",
+   contradiction:"A reflection in photo #25 places a woman matching her description outside Rosalind's Restaurant at 18:35 — not at home.",
+   questions:[
+     {id:'q1', q:"Where were you at 6:35 PM?", req:null, a:"\u201cHome. I told you. Watching television, if you must know.\u201d"},
+     {id:'q2', q:"Show her photo #25.", req:'p25', a:"Her face changes. \u201cFine. I walked past. I wanted to see if he looked happy. That's all. I didn't go in. I didn't speak to him.\u201d"},
+     {id:'q3', q:"Ask about Nina Cross.", req:null, a:"\u201cNina worshipped him. Followed him everywhere with a camera, even before this. If anyone knew where he really was that day, it's her.\u201d"},
+     {id:'q4', q:"Accuse her directly.", req:'p25', a:"\u201cI watched him through a window. That's a sad thing to do, not a crime. I left before eight. Ask the doorman.\u201d"}
+   ]
+ },
+ daniel:{
+   name:"Daniel Hart", age:36, rel:"Older Brother", occ:"Contractor",
+   whereabouts:"Claims he hadn't spoken to or seen Elias in over four months.",
+   motive:"Long-running dispute over their late father's estate; Elias held the deed to the family property.",
+   statement:"\u201cWe weren't close. Hadn't been in months. Family stuff. I didn't see him that day, or that night.\u201d",
+   contradiction:"He appears clearly in the background of photo #28, at his own house, the night of Elias's death.",
+   questions:[
+     {id:'q1', q:"Ask about the estate dispute.", req:null, a:"\u201cThe deed should've been split. He kept stalling. That doesn't mean I wanted him dead.\u201d"},
+     {id:'q2', q:"Show him photo #28.", req:'p28', a:"He goes quiet for a long moment. \u201cAlright. He came by that night. We talked. It wasn't a fight — for once. He left around nine.\u201d"},
+     {id:'q3', q:"Ask what happened after he left.", req:'p28', a:"\u201cI don't know. I swear. I didn't go after him. I stayed at the party.\u201d"},
+     {id:'q4', q:"Ask about Photo #38.", req:'p37', a:"His hands tighten. \u201cI went by his building around midnight. Wanted to apologize properly, sober. The door to the stairwell was open. I saw someone leaving. I took a photograph before I understood what I was looking at. Then I ran. I've regretted it every day since.\u201d"}
+   ]
+ },
+ nina:{
+   name:"Nina Cross", age:29, rel:"Closest Friend", occ:"Freelance Photographer",
+   whereabouts:"Claims she met Elias for lunch, then didn't see him again.",
+   motive:"Elias had discovered she'd submitted his unpublished project — the one that would have made his career — as her own to a major gallery.",
+   statement:"\u201cWe had lunch. He seemed... distant, but fine. I went home after. That's the last time I saw him alive.\u201d",
+   contradiction:"Photos #6 and #18 place their 'day together' at a café and a museum that were both closed that entire month — the pictures are recycled from a trip they took together the previous spring.",
+   questions:[
+     {id:'q1', q:"Ask about the stolen project.", req:null, a:"\u201cI didn't steal it. I... helped myself to it, when I thought he'd never finish it. It was going to ruin us both when he found out. It did.\u201d"},
+     {id:'q2', q:"Show her photo #6 and #18.", req:'p6', a:"\u201cThose are from Marrow Beach, last spring. We had the best day. I don't know why they'd be dated this month. I don't know how that happened.\u201d — she is lying about the second part."},
+     {id:'q3', q:"Ask why she assembled the photographs.", req:'p33', a:"Her composure finally breaks. \u201cBecause I couldn't let people know the truth — that his last real day was spent arguing with me on a stairwell. I wanted them to remember him happy. I built him a perfect day out of every good photo we ever took together.\u201d"},
+     {id:'q4', q:"Ask what happened at 11:47 PM.", req:'p37', a:"\u201cHe found the gallery email on my phone by accident, that night, at his door. He was furious — hurt, mostly. We argued on the landing. He stepped back. The step wasn't there. I didn't push him. I have never pushed anyone in my life. But I ran, and I didn't call anyone, and two days later I started building the photographs so no one would ever ask why I was there.\u201d"}
+   ]
+ },
+ adrian:{
+   name:"Adrian Cole", age:47, rel:"Employer", occ:"Studio Director, Cole & Vance Architecture",
+   whereabouts:"Claims Elias was working remotely on a deadline that day.",
+   motive:"A denied promotion; Elias's portfolio had recently outperformed his own submissions to senior partners.",
+   statement:"\u201cElias was heads-down on the Thornbury renderings. We exchanged emails, nothing more. I never saw him in person that day.\u201d",
+   contradiction:"None of the 37 photographs show any work-related activity; the emails he cites are dated the previous week.",
+   questions:[
+     {id:'q1', q:"Ask about the Thornbury project.", req:null, a:"\u201cDeadline was looming. He was behind, if you want the truth. I was frustrated with him, not... whatever you're implying.\u201d"},
+     {id:'q2', q:"Ask about the promotion he was denied.", req:null, a:"\u201cThat's studio politics. It has nothing to do with a young man's death.\u201d"},
+     {id:'q3', q:"Point out the email dates don't match.", req:null, a:"He hesitates. \u201cThey may be from Thursday. I don't recall every timestamp of every email, detective.\u201d"}
+   ]
+ },
+ clara:{
+   name:"Clara Bennett", age:61, rel:"Neighbor", occ:"Retired Schoolteacher",
+   whereabouts:"Claims she saw Elias leave the building at 8:10 AM.",
+   motive:"None apparent.",
+   statement:"\u201cI water my plants on the landing every morning. He said good morning, same as always, and left around ten past eight.\u201d",
+   contradiction:"None — her account is the only one that matches the photographic evidence exactly.",
+   questions:[
+     {id:'q1', q:"Ask if he seemed different lately.", req:null, a:"\u201cQuieter, the last month or so. He used to whistle on the stairs. He stopped.\u201d"},
+     {id:'q2', q:"Ask about the night of his death.", req:null, a:"\u201cI heard raised voices on the landing, late. A man's voice, then a woman's. Then a sound I've tried not to think about since. I was too frightened to open my door.\u201d"},
+     {id:'q3', q:"Ask if she recognized the voices.", req:null, a:"\u201cThe woman's, maybe. She'd visited before, often, with a camera around her neck. I couldn't say for certain. It was late, and I was half-asleep.\u201d"}
+   ]
+ }
+};
+
+/* =========================================================
+   DATA: TIMELINE PUZZLE
+   ========================================================= */
+const TIMELINE_SLOTS = ["07:00","08:10","09:40","10:15","10:30","10:45","12:30","14:45","18:05","20:00","23:44"];
+const TIMELINE_EVENTS = [
+ {id:'e1', time:'07:00', label:"Wakes at apartment", bad:false},
+ {id:'e2', time:'08:10', label:"Leaves via Elm Street", bad:false},
+ {id:'e3', time:'09:40', label:"Café Ferro's — closed for renovation", bad:true},
+ {id:'e4', time:'10:15', label:"Second coffee, Ferro's again", bad:false},
+ {id:'e5', time:'10:30', label:"Boards train across town", bad:false},
+ {id:'e6', time:'10:45', label:"Arrives at Marrow Beach (impossible transit time)", bad:true},
+ {id:'e7', time:'12:30', label:"Lunch at The Wharf Grill", bad:false},
+ {id:'e8', time:'14:45', label:"City Museum — closed all month", bad:true},
+ {id:'e9', time:'18:05', label:"Dinner at Rosalind's Restaurant", bad:false},
+ {id:'e10', time:'20:00', label:"Daniel's backyard party", bad:false},
+ {id:'e11', time:'23:44', label:"Final photograph — stairwell", bad:false}
+];
+
+/* =========================================================
+   BOARD CARDS
+   ========================================================= */
+const BOARD_CARDS = [
+ {id:'c1', type:'PHOTO', title:'#6 — Ferro\'s Café'},
+ {id:'c2', type:'PHOTO', title:'#28 — Daniel at Party'},
+ {id:'c3', type:'PHOTO', title:'#37 — Stairwell'},
+ {id:'c4', type:'SUSPECT', title:'Nina Cross'},
+ {id:'c5', type:'SUSPECT', title:'Daniel Hart'},
+ {id:'c6', type:'SUSPECT', title:'Mara Vale'},
+ {id:'c7', type:'CLUE', title:'Metadata: +2 days'},
+ {id:'c8', type:'CLUE', title:'Stolen gallery project'},
+ {id:'c9', type:'LOCATION', title:'Apartment Stairwell'},
+ {id:'c10', type:'PHOTO', title:'#38 — Unrecovered'}
+];
+
+/* =========================================================
+   SPLASH SEQUENCE
+   ========================================================= */
+const splashLines = [
+ {text:"CASE FILE #071", big:false, hold:1500},
+ {text:"THE PERFECT DAY", big:true, hold:2200},
+ {text:"THE PERFECT DAY THAT NEVER HAPPENED", big:false, hold:2400},
+ {text:"11:47 PM", big:true, hold:1600},
+ {text:"ELIAS HART — DECEASED", big:false, hold:2200},
+ {text:"His phone contains 37 photographs documenting what appears to be the happiest day of his life.", big:false, hold:3600, stay:false},
+ {text:"There is only one problem.", big:false, hold:2600},
+ {text:"YESTERDAY NEVER HAPPENED.", big:true, hold:99999, stay:true}
+];
+
+function runSplash(){
+  const container = document.getElementById('splash-text');
+  let i=0;
+  function next(){
+    if(i>=splashLines.length){ return; }
+    const item = splashLines[i];
+    const div = document.createElement('div');
+    div.className = 'splash-line ' + (item.big?'big':'') + (item.stay? ' stay':'');
+    div.textContent = item.text;
+    container.innerHTML='';
+    container.appendChild(div);
+    requestAnimationFrame(()=>div.classList.add('show'));
+    i++;
+    if(item.stay){
+      // Final line: keep it on screen, reveal the begin button shortly after instead of waiting on item.hold
+      setTimeout(()=>document.getElementById('beginBtn').classList.add('show'), 1400);
+      return;
+    }
+    setTimeout(next, item.hold);
+  }
+  next();
+}
+runSplash();
+
+document.getElementById('beginBtn').addEventListener('click', ()=>{
+  document.getElementById('splash').classList.remove('active');
+  document.getElementById('main').classList.add('active');
+  setView('briefing');
+});
+
+/* =========================================================
+   SOUND (subtle synthesized ambience via WebAudio)
+   ========================================================= */
+const soundBtn = document.getElementById('soundToggle');
+soundBtn.addEventListener('click', ()=>{
+  state.soundOn = !state.soundOn;
+  soundBtn.textContent = 'SOUND: ' + (state.soundOn?'ON':'OFF');
+  if(state.soundOn){
+    try{
+      if(!state.audioCtx){
+        state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+        state.osc = state.audioCtx.createOscillator();
+        state.gain = state.audioCtx.createGain();
+        state.osc.type='sine'; state.osc.frequency.value=52;
+        state.gain.gain.value=0.02;
+        state.osc.connect(state.gain).connect(state.audioCtx.destination);
+        state.osc.start();
+      } else { state.audioCtx.resume(); }
+    }catch(e){}
+  } else {
+    if(state.audioCtx) state.audioCtx.suspend();
+  }
+});
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+document.getElementById('navTabs').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.nav-tab');
+  if(!btn) return;
+  setView(btn.dataset.view);
+});
+
+function setView(view){
+  state.view = view;
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.toggle('active', t.dataset.view===view));
+  const c = document.getElementById('content');
+  c.innerHTML='';
+  c.classList.remove('fadein');
+  void c.offsetWidth;
+  c.classList.add('fadein');
+  if(view==='briefing') renderBriefing(c);
+  if(view==='photos') renderPhotos(c);
+  if(view==='suspects') renderSuspects(c);
+  if(view==='timeline') renderTimeline(c);
+  if(view==='phone') renderPhone(c);
+  if(view==='board') renderBoard(c);
+  if(view==='accuse') renderAccuse(c);
+}
+
+/* =========================================================
+   RENDER: CASE BRIEFING
+   ========================================================= */
+function renderBriefing(c){
+  c.innerHTML = `
+    <div class="eyebrow">Case Briefing</div>
+    <h1 class="title" style="font-size:32px; margin:0 0 18px;">At first glance, Elias had the perfect day.</h1>
+    <div class="brief-grid">
+      <div>
+        <div class="portrait"><div class="grain-face"></div><div class="jaw"></div></div>
+      </div>
+      <div>
+        <div class="data-line"><span>NAME</span><span>Elias Hart</span></div>
+        <div class="data-line"><span>AGE</span><span>31</span></div>
+        <div class="data-line"><span>OCCUPATION</span><span>Architectural Photographer</span></div>
+        <div class="data-line"><span>STATUS</span><span>Deceased</span></div>
+        <div class="data-line"><span>DATE OF DEATH</span><span>October 17</span></div>
+        <div class="data-line"><span>TIME OF DEATH (EST.)</span><span>11:47 PM</span></div>
+        <div class="data-line"><span>LOCATION</span><span>Apartment Stairwell, 4th Floor</span></div>
+        <p style="margin-top:22px; font-size:15px; line-height:1.75; color:var(--gray);">
+          Thirty-seven photographs were recovered from Elias Hart's phone, chronicling what looks, at a glance,
+          like the happiest day of his life — sunrise to a quiet party to a walk home under streetlights.
+          Investigators assumed it was simply the last good day of an ordinary life, cut short.
+        </p>
+        <p style="font-size:15px; line-height:1.75; color:var(--gray);">
+          Then someone checked the timestamps.
+        </p>
+        <p style="font-size:15px; line-height:1.75; color:var(--off-white); font-style:italic;">
+          Yesterday, as documented, could not have happened. Your job is to find out what did.
+        </p>
+        <button class="forensic-btn" style="margin-top:10px;" onclick="window.__setView('photos')">Open the Photographs</button>
+      </div>
+    </div>
+    <div class="progress-note">${progressSummary()}</div>
+  `;
+}
+window.__setView = setView;
+
+function progressSummary(){
+  return `CLUES FOUND: ${state.cluesFound.size} / 10   ·   PHOTOGRAPHS VIEWED: ${state.photosViewed.size} / 37`;
+}
+
+/* =========================================================
+   RENDER: PHOTOGRAPHS
+   ========================================================= */
+function renderPhotos(c){
+  c.innerHTML = `
+    <div class="eyebrow">Phone Evidence — 37 Photographs</div>
+    <h2 class="title" style="font-size:24px; margin:0 0 6px;">Reconstruct the day.</h2>
+    <p class="meta" style="margin-bottom:6px;">${progressSummary()}</p>
+    <div class="photo-grid" id="photoGrid"></div>
+  `;
+  const grid = document.getElementById('photoGrid');
+  PHOTOS.forEach(p=>{
+    const seen = state.photosViewed.has(p.id);
+    const cluedFound = p.clue && state.cluesFound.has(p.id);
+    const div = document.createElement('div');
+    div.className = 'photo-thumb ' + (seen?'viewed':'unseen') + (cluedFound?' clued':'');
+    div.innerHTML = `<div class="scene ${p.scene}"></div><div class="num">#${p.id}</div><div class="tag">${p.time} — ${p.loc.split('—')[0].trim()}</div>`;
+    div.addEventListener('click', ()=>openPhoto(p.id));
+    grid.appendChild(div);
+  });
+}
+
+function openPhoto(id){
+  const p = PHOTOS.find(x=>x.id===id);
+  state.photosViewed.add(id);
+  document.getElementById('viewerScene').className = 'scene ' + p.scene;
+  document.getElementById('viewerImg').classList.remove('zoomed');
+  document.getElementById('viewerMeta').innerHTML = `
+    <div><b>TIME</b> ${p.time}</div>
+    <div><b>LOCATION</b> ${p.loc}</div>
+    <div><b>CAPTION</b> ${p.cap}</div>
+    <div><b>CAMERA</b> ${p.cam}</div>
+    <div><b>FILE</b> IMG_${1000+p.id}.HEIC</div>
+  `;
+  const noteEl = document.getElementById('viewerClueNote');
+  const markBtn = document.getElementById('markClueBtn');
+  const alreadyMarked = state.cluesFound.has(id);
+  if(p.clue){
+    noteEl.textContent = alreadyMarked ? ('CLUE: ' + p.clue.title + ' — ' + p.clue.text) : '';
+    noteEl.classList.toggle('show', alreadyMarked);
+    markBtn.style.display = 'inline-block';
+    markBtn.textContent = alreadyMarked ? 'Clue Marked ✓' : 'Mark as Clue';
+    markBtn.classList.toggle('on', alreadyMarked);
+    markBtn.onclick = ()=>{
+      state.cluesFound.add(id);
+      noteEl.textContent = 'CLUE: ' + p.clue.title + ' — ' + p.clue.text;
+      noteEl.classList.add('show');
+      markBtn.textContent = 'Clue Marked ✓';
+      markBtn.classList.add('on');
+    };
+  } else {
+    noteEl.classList.remove('show');
+    markBtn.style.display = 'none';
+  }
+  document.getElementById('viewerImg').onclick = function(){ this.classList.toggle('zoomed'); };
+  document.getElementById('photoViewer').classList.add('open');
+}
+document.getElementById('closeViewerBtn').addEventListener('click', ()=>{
+  document.getElementById('photoViewer').classList.remove('open');
+  if(state.view==='photos') setView('photos');
+});
+
+/* =========================================================
+   RENDER: SUSPECTS
+   ========================================================= */
+function renderSuspects(c, openId){
+  if(openId){ renderSuspectDetail(c, openId); return; }
+  c.innerHTML = `
+    <div class="eyebrow">Persons of Interest</div>
+    <h2 class="title" style="font-size:24px; margin:0 0 12px;">Five people. Five stories. One doesn't hold.</h2>
+    <div class="suspect-grid" id="suspectGrid"></div>
+  `;
+  const grid = document.getElementById('suspectGrid');
+  Object.entries(SUSPECTS).forEach(([key,s])=>{
+    const div = document.createElement('div');
+    div.className='suspect-card';
+    div.innerHTML = `<div class="mini-portrait"></div><div class="suspect-name">${s.name}</div><div class="suspect-rel">${s.rel}</div>`;
+    div.addEventListener('click', ()=>{ document.getElementById('content').innerHTML=''; renderSuspectDetail(document.getElementById('content'), key); });
+    grid.appendChild(div);
+  });
+}
+
+function renderSuspectDetail(c, key){
+  const s = SUSPECTS[key];
+  if(!state.suspectAsked[key]) state.suspectAsked[key] = new Set();
+  c.innerHTML = `
+    <button class="small-btn" id="backToSuspects">← All Suspects</button>
+    <div class="suspect-detail">
+      <div class="eyebrow">${s.rel}</div>
+      <h2 class="title" style="font-size:26px; margin:4px 0;">${s.name}</h2>
+      <p class="meta">Age ${s.age} · ${s.occ}</p>
+      <div class="stmt-box">${s.statement}</div>
+      <p class="meta"><b style="color:var(--off-white)">Known whereabouts:</b> ${s.whereabouts}</p>
+      <div class="qa-list" id="qaList"></div>
+    </div>
+  `;
+  document.getElementById('backToSuspects').addEventListener('click', ()=>renderSuspects(document.getElementById('content')));
+  const qaList = document.getElementById('qaList');
+  s.questions.forEach(q=>{
+    const wrap = document.createElement('div');
+    const locked = q.req && !state.cluesFound.has(parseInt(q.req.replace('p','')));
+    const btn = document.createElement('button');
+    btn.className='qa-btn';
+    btn.textContent = q.q + (locked ? '  [ requires evidence ]' : '');
+    if(locked) btn.disabled = true;
+    const answerDiv = document.createElement('div');
+    answerDiv.className='qa-answer';
+    answerDiv.textContent = q.a;
+    if(state.suspectAsked[key].has(q.id)) answerDiv.classList.add('show');
+    btn.addEventListener('click', ()=>{
+      state.suspectAsked[key].add(q.id);
+      answerDiv.classList.add('show');
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(answerDiv);
+    qaList.appendChild(wrap);
+  });
+}
+
+/* =========================================================
+   RENDER: TIMELINE PUZZLE
+   ========================================================= */
+function renderTimeline(c){
+  c.innerHTML = `
+    <div class="eyebrow">Reconstruct the Day</div>
+    <h2 class="title" style="font-size:24px; margin:0 0 6px;">Drag each event onto its recorded time.</h2>
+    <p class="meta">Some events cannot possibly follow one another. Place everything, then check the sequence.</p>
+    <div class="timeline-wrap">
+      <div class="tl-pool" id="tlPool"></div>
+      <div class="tl-track" id="tlTrack"></div>
+      <button class="forensic-btn" id="checkTimeline" style="margin-top:18px;">Check Sequence</button>
+      <div id="tlResult"></div>
+    </div>
+  `;
+  const pool = document.getElementById('tlPool');
+  const track = document.getElementById('tlTrack');
+
+  const shuffled = [...TIMELINE_EVENTS].sort(()=>Math.random()-0.5);
+  shuffled.forEach(ev=>{
+    if(state.timelinePlaced[ev.time]===ev.id) return;
+    const el = document.createElement('div');
+    el.className='tl-event';
+    el.draggable = true;
+    el.dataset.id = ev.id;
+    el.textContent = ev.label;
+    el.addEventListener('dragstart', e=>e.dataTransfer.setData('text/plain', ev.id));
+    pool.appendChild(el);
+  });
+
+  TIMELINE_SLOTS.forEach(t=>{
+    const slot = document.createElement('div');
+    slot.className='tl-slot';
+    slot.dataset.time = t;
+    const placedId = state.timelinePlaced[t];
+    slot.innerHTML = `<div class="tl-time">${t}</div><div class="tl-slot-content" style="flex:1; font-size:12px; color:var(--off-white);">${placedId ? TIMELINE_EVENTS.find(e=>e.id===placedId).label : ''}</div>`;
+    if(placedId) slot.classList.add('filled');
+    slot.addEventListener('dragover', e=>{ e.preventDefault(); slot.classList.add('dragover'); });
+    slot.addEventListener('dragleave', ()=>slot.classList.remove('dragover'));
+    slot.addEventListener('drop', e=>{
+      e.preventDefault();
+      slot.classList.remove('dragover');
+      const id = e.dataTransfer.getData('text/plain');
+      const ev = TIMELINE_EVENTS.find(x=>x.id===id);
+      if(!ev) return;
+      state.timelinePlaced[t] = id;
+      renderTimeline(document.getElementById('content'));
+    });
+    track.appendChild(slot);
+  });
+
+  document.getElementById('checkTimeline').addEventListener('click', ()=>{
+    const result = document.getElementById('tlResult');
+    let correct=0, contradictions=[];
+    TIMELINE_SLOTS.forEach(t=>{
+      const placedId = state.timelinePlaced[t];
+      const ev = TIMELINE_EVENTS.find(x=>x.id===placedId);
+      const slotEl = document.querySelector(`.tl-slot[data-time="${t}"]`);
+      if(ev && ev.time===t){
+        correct++;
+        if(ev.bad){ slotEl.classList.add('bad'); contradictions.push(t+' — '+ev.label); }
+      }
+    });
+    const allPlaced = TIMELINE_SLOTS.every(t=>state.timelinePlaced[t]);
+    result.classList.add('show');
+    if(!allPlaced){
+      result.innerHTML = 'Place every event before checking the sequence.';
+    } else if(contradictions.length>=3){
+      state.timelineSolved = true;
+      result.innerHTML = '<b style="color:var(--red-bright)">THE PERFECT DAY COULD NOT HAVE HAPPENED AS DOCUMENTED.</b><br><br>Contradictions found:<br>' + contradictions.join('<br>') + '<br><br>These photographs were not taken on one day. They were assembled from many.';
+    } else {
+      result.innerHTML = 'The sequence holds together for now — but look closer. At least three of these moments cannot be true. Re-examine the photographs for locations that don\'t add up.';
+    }
+  });
+}
+
+/* =========================================================
+   RENDER: PHONE FORENSICS
+   ========================================================= */
+function renderPhone(c){
+  c.innerHTML = `
+    <div class="eyebrow">Digital Forensics</div>
+    <h2 class="title" style="font-size:24px; margin:0 0 12px;">Elias Hart's Phone</h2>
+    <div class="phone-shell">
+      <div class="phone-tabs" id="phoneTabs">
+        <button class="phone-tab active" data-tab="messages">Messages</button>
+        <button class="phone-tab" data-tab="calls">Calls</button>
+        <button class="phone-tab" data-tab="notes">Notes</button>
+        <button class="phone-tab" data-tab="voice">Voice</button>
+      </div>
+      <div class="phone-body" id="phoneBody"></div>
+    </div>
+  `;
+  document.getElementById('phoneTabs').addEventListener('click', e=>{
+    const btn = e.target.closest('.phone-tab');
+    if(!btn) return;
+    document.querySelectorAll('.phone-tab').forEach(t=>t.classList.toggle('active', t===btn));
+    renderPhoneTab(btn.dataset.tab);
+  });
+  renderPhoneTab('messages');
+}
+
+function renderPhoneTab(tab){
+  const body = document.getElementById('phoneBody');
+  if(tab==='messages'){
+    const msgs = [
+      {out:false, t:"09:12", text:"Don't forget the blue folder.", flag:false},
+      {out:true, t:"09:14", text:"Running late.", flag:false},
+      {out:false, t:"09:47", text:"You shouldn't have come.", flag:true},
+      {out:true, t:"09:50", text:"I had to see it for myself.", flag:true},
+      {out:false, t:"14:02", text:"Call me when you get this.", flag:false},
+      {out:false, t:"22:58", text:"Are you still up? We need to talk. Tonight.", flag:true},
+      {out:true, t:"23:10", text:"Come by. I found something on your laptop backup.", flag:true},
+      {out:false, t:"23:31", text:"I'm outside. Please don't do this in the hallway.", flag:true}
+    ];
+    body.innerHTML = msgs.map(m=>`<div class="msg ${m.out?'out':''} ${m.flag?'flag':''}">${m.text}<span class="ts">${m.t}${m.flag?' · unread by investigators until now':''}</span></div>`).join('');
+  }
+  if(tab==='calls'){
+    const calls = [
+      ["07:20","Mara Vale","Missed — 0:00"],
+      ["12:41","Adrian Cole","4m 12s"],
+      ["16:03","Unknown","0:38"],
+      ["22:59","Nina Cross","Missed — 0:00"],
+      ["23:29","Nina Cross","1m 55s"]
+    ];
+    body.innerHTML = calls.map(r=>`<div class="call-row"><b>${r[1]}</b><span>${r[0]} · ${r[2]}</span></div>`).join('');
+  }
+  if(tab==='notes'){
+    const notes = [
+      ["Thornbury renderings — revise elevation", "Oct 9"],
+      ["Ask N. about the gallery submission — dates don't match what she told me", "Oct 15"],
+      ["Password for backup drive: (redacted)", "Oct 15"],
+      ["Talk to Daniel. It's been long enough.", "Oct 16"]
+    ];
+    body.innerHTML = notes.map(n=>`<div class="note-row"><b>${n[0]}</b><span>${n[1]}</span></div>`).join('');
+  }
+  if(tab==='voice'){
+    const vox = [
+      {id:'v1', from:"Voicemail — Nina Cross, 21:04", transcript:"\u201cElias, call me back. Whatever you think you saw, it isn't what it looks like.\u201d"},
+      {id:'v2', from:"Voice memo — self-recorded, 22:40", transcript:"\u201cI thought you said today was supposed to be perfect.\u201d Then static. Then the recording ends."}
+    ];
+    body.innerHTML = vox.map(v=>`
+      <div class="voice-item">
+        <div style="font-size:11px; color:var(--gray); margin-bottom:6px;">${v.from}</div>
+        <div class="voice-controls">
+          <button class="playbtn" data-v="${v.id}">▶</button>
+          <div class="wave" id="wave-${v.id}">${Array.from({length:26}).map(()=>`<span style="height:${6+Math.round(Math.random()*16)}px"></span>`).join('')}</div>
+        </div>
+        <div class="voice-transcript" id="tr-${v.id}">${v.transcript}</div>
+      </div>
+    `).join('');
+    body.querySelectorAll('.playbtn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id = btn.dataset.v;
+        const wave = document.getElementById('wave-'+id);
+        const tr = document.getElementById('tr-'+id);
+        wave.classList.add('playing');
+        btn.textContent='❚❚';
+        setTimeout(()=>{ wave.classList.remove('playing'); btn.textContent='▶'; tr.classList.add('show'); }, 1400);
+      });
+    });
+  }
+}
+
+/* =========================================================
+   RENDER: EVIDENCE BOARD
+   ========================================================= */
+function renderBoard(c){
+  c.innerHTML = `
+    <div class="eyebrow">Evidence Board</div>
+    <h2 class="title" style="font-size:24px; margin:0 0 6px;">Connect what belongs together.</h2>
+    <p class="meta">Drag cards to arrange them. Click two cards in sequence to draw a connection.</p>
+    <div id="board-wrap"><svg id="board-canvas"></svg></div>
+    <div class="board-hint">Connections drawn: <span id="connCount">${state.boardConnections.length}</span></div>
+  `;
+  const wrap = document.getElementById('board-wrap');
+  let selected = null;
+
+  BOARD_CARDS.forEach((card,i)=>{
+    if(!state.boardPositions[card.id]){
+      state.boardPositions[card.id] = { x: 20 + (i%4)*180, y: 20 + Math.floor(i/4)*140 };
+    }
+    const el = document.createElement('div');
+    el.className='card';
+    el.id='card-'+card.id;
+    el.style.left = state.boardPositions[card.id].x+'px';
+    el.style.top = state.boardPositions[card.id].y+'px';
+    el.innerHTML = `<div class="ctype">${card.type}</div><div class="ctitle">${card.title}</div>`;
+    makeDraggable(el, card.id);
+    el.addEventListener('click', (e)=>{
+      if(el.dragged){ el.dragged=false; return; }
+      if(!selected){ selected = card.id; el.classList.add('selected'); }
+      else if(selected===card.id){ el.classList.remove('selected'); selected=null; }
+      else {
+        state.boardConnections.push([selected, card.id]);
+        document.getElementById('card-'+selected).classList.remove('selected');
+        el.classList.remove('selected');
+        selected = null;
+        document.getElementById('connCount').textContent = state.boardConnections.length;
+        drawConnections();
+      }
+    });
+    wrap.appendChild(el);
+  });
+  drawConnections();
+
+  function makeDraggable(el, id){
+    let sx,sy,ox,oy,dragging=false;
+    el.addEventListener('mousedown', e=>{
+      dragging=true; sx=e.clientX; sy=e.clientY;
+      ox=state.boardPositions[id].x; oy=state.boardPositions[id].y;
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', e=>{
+      if(!dragging) return;
+      el.dragged = true;
+      const nx = ox + (e.clientX-sx), ny = oy + (e.clientY-sy);
+      state.boardPositions[id] = {x:nx,y:ny};
+      el.style.left=nx+'px'; el.style.top=ny+'px';
+      drawConnections();
+    });
+    window.addEventListener('mouseup', ()=>{ dragging=false; });
+  }
+
+  function drawConnections(){
+    const svg = document.getElementById('board-canvas');
+    if(!svg) return;
+    svg.innerHTML='';
+    state.boardConnections.forEach(([a,b])=>{
+      const pa = state.boardPositions[a], pb = state.boardPositions[b];
+      if(!pa||!pb) return;
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1', pa.x+75); line.setAttribute('y1', pa.y+30);
+      line.setAttribute('x2', pb.x+75); line.setAttribute('y2', pb.y+30);
+      line.setAttribute('stroke', '#6e2229'); line.setAttribute('stroke-width','1.5'); line.setAttribute('opacity','0.65');
+      svg.appendChild(line);
+    });
+  }
+}
+
+/* =========================================================
+   RENDER: ACCUSATION
+   ========================================================= */
+function renderAccuse(c){
+  c.innerHTML = `
+    <div class="eyebrow">Final Accusation</div>
+    <h2 class="title" style="font-size:24px; margin:0 0 6px;">WHO CREATED THE PERFECT DAY?</h2>
+    <div class="accuse-grid" id="accGrid"></div>
+    <div id="motiveSection" style="display:none;">
+      <h3 class="title" style="font-size:19px; margin-top:26px;">WHY?</h3>
+      <div class="motive-list" id="motiveList"></div>
+    </div>
+    <div id="theorySection" style="display:none;">
+      <h3 class="title" style="font-size:19px; margin-top:26px;">WHAT ACTUALLY HAPPENED AT 11:47 PM?</h3>
+      <textarea id="theoryInput" placeholder="Write your theory of the final moments..."></textarea>
+      <button class="forensic-btn" id="submitAccusation" style="margin-top:16px;">Submit Accusation</button>
+    </div>
+  `;
+  const grid = document.getElementById('accGrid');
+  Object.entries(SUSPECTS).forEach(([key,s])=>{
+    const div = document.createElement('div');
+    div.className='accuse-card';
+    div.innerHTML = `<div class="suspect-name">${s.name}</div><div class="suspect-rel">${s.rel}</div>`;
+    div.addEventListener('click', ()=>{
+      state.accusation.suspect = key;
+      document.querySelectorAll('.accuse-card').forEach(x=>x.classList.remove('picked'));
+      div.classList.add('picked');
+      document.getElementById('motiveSection').style.display='block';
+      renderMotives(key);
+    });
+    grid.appendChild(div);
+  });
+
+  function renderMotives(key){
+    const s = SUSPECTS[key];
+    const motives = [
+      s.motive,
+      "Simple jealousy — nothing more.",
+      "A random, senseless act with no real motive.",
+      "Financial gain from Elias's death."
+    ].sort(()=>Math.random()-0.5);
+    const list = document.getElementById('motiveList');
+    list.innerHTML='';
+    motives.forEach(m=>{
+      const btn = document.createElement('button');
+      btn.className='qa-btn';
+      btn.textContent = m;
+      btn.addEventListener('click', ()=>{
+        state.accusation.motive = m;
+        document.querySelectorAll('#motiveList .qa-btn').forEach(b=>b.style.borderColor='var(--line)');
+        btn.style.borderColor='var(--red-bright)';
+        document.getElementById('theorySection').style.display='block';
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  document.getElementById('submitAccusation').addEventListener('click', ()=>{
+    const theory = document.getElementById('theoryInput').value.trim();
+    state.accusation.theory = theory.length>15;
+    resolveEnding();
+  });
+}
+
+/* =========================================================
+   ENDING RESOLUTION
+   ========================================================= */
+function resolveEnding(){
+  const acc = state.accusation;
+  const correctSuspect = acc.suspect === 'nina';
+  const correctMotive = correctSuspect && acc.motive === SUSPECTS.nina.motive;
+  document.getElementById('main').classList.remove('active');
+  const endScreen = document.getElementById('endingScreen');
+  endScreen.classList.add('active');
+  const content = document.getElementById('endingContent');
+
+  let title, titleClass, body;
+
+  if(correctSuspect && correctMotive){
+    titleClass='true';
+    title='TRUE SOLUTION';
+    body = `
+      <p>You were right. Nina Cross spent years photographing Elias's happiest moments — and used them,
+      after his death, to bury the truth of his last real day: a confrontation on the stairwell over a
+      stolen career and a broken trust, ending in a single, irreversible step backward into open air.</p>
+      <p>She never meant for him to fall. She has to live with the fact that no one will ever fully believe that.</p>
+    `;
+  } else if(correctSuspect){
+    titleClass='partial';
+    title='PARTIAL TRUTH';
+    body = `
+      <p>You named the right person. Nina Cross fabricated the perfect day. But you haven't quite reached
+      why, or exactly how those final minutes unfolded on the stairwell. The confession you're missing involves
+      a stolen photography project, a discovered betrayal, and an argument that ended in a fall no one intended.</p>
+      <p>Revisit her interrogation once you've found every photograph's contradiction — the full picture is there.</p>
+    `;
+  } else {
+    titleClass='wrong';
+    title='WRONG ACCUSATION';
+    body = `
+      <p>${SUSPECTS[acc.suspect] ? SUSPECTS[acc.suspect].name : 'Your suspect'} had secrets worth investigating —
+      but not this one. The real architect of the perfect day is still walking free, still visiting Elias's grave
+      with a camera around her neck.</p>
+      <p>Look again at who had access to every one of his old photographs. Ask who benefited from the world
+      believing his last day was a happy one.</p>
+    `;
+  }
+
+  content.innerHTML = `
+    <div class="ending-title ${titleClass}">${title}</div>
+    <div style="margin-top:18px; font-size:15.5px; line-height:1.8; color:var(--gray); text-align:left;">${body}</div>
+    <div class="twist-photo"><div class="scene sc-17" style="width:100%;height:100%;"></div></div>
+    <p class="meta" style="margin-top:-8px;">PHOTO #38 · TIMESTAMP 23:48 · NEVER RECOVERED FROM ELIAS'S PHONE</p>
+    <p style="font-style:italic; margin-top:18px; font-size:15px;">This photograph was never recovered from Elias's phone.</p>
+    <p style="font-style:italic; margin-top:6px; font-size:15px;">So who took it?</p>
+    <p style="font-family:var(--mono); font-size:12px; color:var(--gray-dim); margin-top:10px;">
+      (Ask Daniel Hart about it, if you haven't already — the answer was always within reach.)
+    </p>
+    <button class="forensic-btn" id="restartBtn" style="margin-top:34px;">Restart Investigation</button>
+  `;
+  document.getElementById('restartBtn').addEventListener('click', ()=>{
+    location.reload();
+  });
+}
+
+})();
+</script>
+</body>
+</html>
